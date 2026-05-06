@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Herbário Virtual</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: url("https://images.unsplash.com/photo-1501004318641-b39e6451bec6") no-repeat;
+    background-size: cover;
+    background-position: top center;
+    background-attachment: fixed;
+}
+
+.overlay {
+    background: rgba(255,255,255,0.92);
+    min-height: 100vh;
+}
+
+.header {
+    background: linear-gradient(90deg,#1b5e20,#43a047);
+    color: white;
+    padding: 15px 30px;
+}
+
+.logo-area {
+    position: relative;
+    height: 80px;
+}
+
+/* LOGO FIXA NA ESQUERDA */
+.logo-area img {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    width: 85px;
+    height: 85px;
+    object-fit: contain;
+
+    mix-blend-mode: lighten; 
+}
+
+.logo-area h1 {
+    text-align: center;
+    line-height: 80px;
+    margin: 0;
+    font-size: 18px;
+}
+
+nav {
+    position: sticky;
+    top: 0;
+    background: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    text-align: center;
+    padding: 10px;
+}
+
+nav button {
+    background: none;
+    border: none;
+    margin: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #2e7d32;
+}
+
+section {
+    display: none;
+    padding: 40px;
+}
+
+.ativo {
+    display: block;
+}
+
+.texto {
+    max-width: 900px;
+    margin: auto;
+    text-align: justify;
+}
+
+form {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    max-width: 500px;
+    margin: auto;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 8px;
+    border: none;
+    background: #2e7d32;
+    color: white;
+    cursor: pointer;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    transition: 0.3s;
+    max-width: 300px;
+    margin: auto;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+}
+
+.card-content {
+    padding: 15px;
+    color: #333;
+}
+
+.excluir {
+    background: #e53935;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<header class="header">
+    <div class="logo-area">
+        <img src="logo.jpeg" alt="Logo ECIT">
+        <h1>HERBÁRIO VIRTUAL DA ECIT CORONEL JACOB GUILHERME FRANTZ</h1>
+    </div>
+</header>
+
+<nav>
+<button onclick="trocar('inicio')">Início</button>
+<button onclick="trocar('cadastro')">Cadastro</button>
+<button onclick="trocar('plantas')">Plantas</button>
+</nav>
+
+<section id="inicio" class="ativo">
+<h2 style="text-align:center;">Sejam bem-vindos!</h2>
+<p class="texto">
+O site Herbário Virtual foi desenvolvido pela turma do 2º ano de Informática 2026, sob orientação da professora Ágda Nara Tavares Bandeira, mestre em Biodiversidade Vegetal e doutora em Recursos Naturais. A plataforma tem como objetivo registrar e divulgar informações sobre plantas e suas famílias botânicas, servindo como apoio às aulas de Biologia e Agroecologia. O projeto integra a disciplina de Inovação Social e Científica e articula conhecimentos dos cursos técnicos em Informática e Agroecologia, contribuindo para a valorização da biodiversidade e para o uso da tecnologia na aprendizagem científica.
+</p>
+</section>
+
+<section id="cadastro">
+<h2 style="text-align:center;">Cadastrar Planta</h2>
+
+<form id="formPlanta">
+<input id="familia" placeholder="Família" required>
+<input id="genero" placeholder="Gênero" required>
+<input id="especie" placeholder="Espécie" required>
+<input id="nome" placeholder="Nome da Planta" required>
+<textarea id="descricao" placeholder="Descrição"></textarea>
+<input type="file" id="imagem" accept="image/*">
+<button type="submit">Cadastrar</button>
+</form>
+</section>
+
+<section id="plantas">
+<h2 style="text-align:center;">Plantas Cadastradas</h2>
+<div class="grid" id="listaEspecies"></div>
+</section>
+
+</div>
+
+<script>
+function trocar(id){
+    document.querySelectorAll("section").forEach(s=>s.classList.remove("ativo"));
+    document.getElementById(id).classList.add("ativo");
+}
+
+const form = document.getElementById("formPlanta");
+const lista = document.getElementById("listaEspecies");
+
+let plantas = JSON.parse(localStorage.getItem("plantas")) || [];
+
+function salvar(){
+    localStorage.setItem("plantas", JSON.stringify(plantas));
+}
+
+function mostrar(){
+    lista.innerHTML = "";
+
+    plantas.forEach((p,i)=>{
+        lista.innerHTML += `
+        <div class="card">
+            <img src="${p.imagem}">
+            <div class="card-content">
+                <h3>${p.nome}</h3>
+                <p><b>Família:</b> ${p.familia}</p>
+                <p><b>Gênero:</b> ${p.genero}</p>
+                <p><b>Espécie:</b> ${p.especie}</p>
+                <p>${p.descricao}</p>
+                <button class="excluir" onclick="excluir(${i})">Excluir</button>
+            </div>
+        </div>`;
+    });
+}
+
+function excluir(i){
+    plantas.splice(i,1);
+    salvar();
+    mostrar();
+}
+
+form.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const file = document.getElementById("imagem").files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(){
+        plantas.push({
+            nome: nome.value,
+            familia: familia.value,
+            genero: genero.value,
+            especie: especie.value,
+            descricao: descricao.value,
+            imagem: reader.result
+        });
+
+        salvar();
+        mostrar();
+        form.reset();
+        trocar('plantas');
+    };
+
+    if(file){
+        reader.readAsDataURL(file);
+    } else {
+        alert("Adicione uma imagem!");
+    }
+});
+
+mostrar();
+</script>
+
+</body>
+</html>
